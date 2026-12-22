@@ -1,0 +1,38 @@
+{
+  "name": "docs",
+  "title": "Living docs",
+  "order": 75,
+  "default": "off",
+  "about": "keeps each git project's CLAUDE.md, handoff docs and agent brief current as it advances: a git project without them gets CLAUDE.md and docs/STATE.md as soon as Claude edits or commits in it (in whichever project Claude works, not only the session's folder); after that the scribe agent brings CLAUDE.md's managed block, docs/STATE.md, docs/DECISIONS.md, filemap.md and docs/AGENT-BRIEF.md up to date in the background at a job's end, after a merge or a pull, and when a new chat opens behind (from 1 new commit; big jobs on Opus at high effort; in a cloud session the scribe also commits these documents), so a new chat knows where the work stands; the [houseflow] agents a session starts are told to read docs/AGENT-BRIEF.md first; /houseflow-docs refreshes them now or says how far behind they are, /houseflow-docs brief writes the agent brief, and /houseflow-docs global suggests changes to your global CLAUDE.md for you to approve",
+  "shared": [
+    "sessionStart",
+    "agentSpawn",
+    "toolCall",
+    "turnStep",
+    "turnComplete",
+    "classicUserPromptSubmit"
+  ],
+  "options": {
+    "mode": {
+      "type": "string",
+      "title": "how it runs",
+      "description": "background: the scribe updates the docs by itself, in the background, leaving the changes uncommitted; note: only a toast says the docs are behind and /houseflow-docs updates them",
+      "default": "background",
+      "options": [
+        "background",
+        "note"
+      ]
+    },
+    "depth": {
+      "type": "string",
+      "title": "depth",
+      "description": "auto: the scribe runs on Sonnet for ordinary refreshes and on Opus at high effort for big jobs (setting a project up, 15+ commits or 60+ changed files); standard: always Sonnet; deep: always Opus at high effort",
+      "default": "auto",
+      "options": [
+        "auto",
+        "standard",
+        "deep"
+      ]
+    }
+  }
+}

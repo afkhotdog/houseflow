@@ -1,0 +1,13 @@
+{
+  "name": "budget",
+  "title": "Budget",
+  "order": 78,
+  "about": "the plan-aware budget for houseflow: reads the account's 5-hour and weekly usage windows and turns a few dials (extras, effort, Fable, agents at once, 5-hour pacing) so a heavy week does not run dry; Claude gets them as one budget line in the progress tool's answer; a new agent on Fable waits for your yes when the week's budget runs low (always on Pro), and past 92% of the 5-hour window new agents are refused until you say go on anyway (then until that window resets); when the dials move you get one short notice; /houseflow-budget shows the readings, the dials and why",
+  "shared": ["sessionStart", "sessionMeasure", "agentSpawn", "toolCall"],
+  "options": {
+    "plan": { "type": "string", "title": "Plan", "description": "the Claude plan of the account. auto: a 5-hour window means Max, a weekly one alone means Ultra; Pro looks like Max, so set it by hand; with no usage reading at all the plan is not known, and the dials start as on Max", "default": "auto", "options": ["auto", "ultra", "max", "pro"] },
+    "adjust": { "type": "string", "title": "Adjust on the fly", "description": "on: the dials move with the week's reading (down when it runs fast, back up at the next job or after the reset). off: the weekly dials stay at the plan's starting positions; the 5-hour advice and stop still follow the window", "default": "on", "options": ["on", "off"] },
+    "fable": { "type": "string", "title": "Fable when tight", "description": "when the budget holds Fable back: ask (a new agent on Fable waits for your yes) or opus (it starts on Opus and the transcript says so). Reviewers are never held back, except a reviewer on Fable on the Pro plan, which asks first", "default": "ask", "options": ["ask", "opus"] },
+    "boost": { "type": "string", "title": "Late-week boost", "description": "on: in the last two days before the weekly reset, with plenty left, the advice may go above the plan's start (never above Ultra's, never Fable on Pro)", "default": "on", "options": ["on", "off"] }
+  }
+}

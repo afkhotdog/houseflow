@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+tools/test.log
+.claude-plugin/types/
+**/.claude-plugin/types/
+.in_use/
+**/.in_use/

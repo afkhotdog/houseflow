@@ -1,0 +1,151 @@
+{
+  "name": "houseflow",
+  "displayName": "[houseflow]",
+  "version": "1.0.0",
+  "description": "Runs a bigger coding job as a small engineering team: Claude plans and leads, agents build, and nothing is merged, released or pushed to main before a reviewer has checked it.",
+  "author": {
+    "name": "afkhotdog"
+  },
+  "homepage": "https://github.com/afkhotdog/houseflow",
+  "repository": "https://github.com/afkhotdog/houseflow",
+  "license": "MIT",
+  "icon": "assets/icon.png",
+  "userConfig": {
+    "guide": {
+      "type": "string",
+      "title": "Guide",
+      "description": "on / off: the /houseflow-guide command: lists every feature, says how to work it, and switches features on or off",
+      "default": "on",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "gate": {
+      "type": "string",
+      "title": "Review gate",
+      "description": "on / off: holds a merge, a release or a push to main until the plugin's own reviewer agent has checked the work since its last change in this session (gh pr merge, gh pr ready, auto-merge, gh release create or edit, the same through the GitHub API, release and publish workflows, git push to main or master or of version tags); a review on Fable of a project's critical files (listed in .claude/houseflow-critical) is remembered by their content, so after a reload or a restart only a normal review is needed while they are unchanged; Claude then runs the reviewer and tries again; if you say to skip the review, Claude reruns the command with HOUSEFLOW_SKIP_REVIEW=1 and tells you so",
+      "default": "on",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "savvy": {
+      "type": "string",
+      "title": "Progress bar",
+      "description": "on / off: the progress line above the prompt: a spinner, the step in hand, a hairline track with a bright head, the count and the workers running; it follows /houseflow and the session's own task list",
+      "default": "on",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "docs": {
+      "type": "string",
+      "title": "Living docs",
+      "description": "on / off: keeps each git project's CLAUDE.md, handoff docs and agent brief current as it advances: a git project without them gets CLAUDE.md and docs/STATE.md as soon as Claude edits or commits in it (in whichever project Claude works, not only the session's folder); after that the scribe agent brings CLAUDE.md's managed block, docs/STATE.md, docs/DECISIONS.md, filemap.md and docs/AGENT-BRIEF.md up to date in the background at a job's end, after a merge or a pull, and when a new chat opens behind (from 1 new commit; big jobs on Opus at high effort; in a cloud session the scribe also commits these documents), so a new chat knows where the work stands; the [houseflow] agents a session starts are told to read docs/AGENT-BRIEF.md first; /houseflow-docs refreshes them now or says how far behind they are, /houseflow-docs brief writes the agent brief, and /houseflow-docs global suggests changes to your global CLAUDE.md for you to approve",
+      "default": "off",
+      "options": [
+        "off",
+        "on"
+      ]
+    },
+    "budget": {
+      "type": "string",
+      "title": "Budget",
+      "description": "on / off: the plan-aware budget for houseflow: reads the account's 5-hour and weekly usage windows and turns a few dials (extras, effort, Fable, agents at once, 5-hour pacing) so a heavy week does not run dry; Claude gets them as one budget line in the progress tool's answer; a new agent on Fable waits for your yes when the week's budget runs low (always on Pro), and past 92% of the 5-hour window new agents are refused until you say go on anyway (then until that window resets); when the dials move you get one short notice; /houseflow-budget shows the readings, the dials and why",
+      "default": "on",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "savvy_language": {
+      "type": "string",
+      "title": "Progress bar: Language",
+      "description": "auto follows Claude Code's language setting, then the system locale; en, ru or he (Hebrew, drawn right to left)",
+      "default": "auto",
+      "options": [
+        "auto",
+        "en",
+        "ru",
+        "he"
+      ]
+    },
+    "savvy_always": {
+      "type": "string",
+      "title": "Progress bar: Always-on progress bar",
+      "description": "on: the bar also follows the session's own task list and running subagents, whether or not /houseflow was used; off: only /houseflow feeds it",
+      "default": "on",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "docs_mode": {
+      "type": "string",
+      "title": "Living docs: how it runs",
+      "description": "background: the scribe updates the docs by itself, in the background, leaving the changes uncommitted; note: only a toast says the docs are behind and /houseflow-docs updates them",
+      "default": "background",
+      "options": [
+        "background",
+        "note"
+      ]
+    },
+    "docs_depth": {
+      "type": "string",
+      "title": "Living docs: depth",
+      "description": "auto: the scribe runs on Sonnet for ordinary refreshes and on Opus at high effort for big jobs (setting a project up, 15+ commits or 60+ changed files); standard: always Sonnet; deep: always Opus at high effort",
+      "default": "auto",
+      "options": [
+        "auto",
+        "standard",
+        "deep"
+      ]
+    },
+    "budget_plan": {
+      "type": "string",
+      "title": "Budget: Plan",
+      "description": "the Claude plan of the account. auto: a 5-hour window means Max, a weekly one alone means Ultra; Pro looks like Max, so set it by hand; with no usage reading at all the plan is not known, and the dials start as on Max",
+      "default": "auto",
+      "options": [
+        "auto",
+        "ultra",
+        "max",
+        "pro"
+      ]
+    },
+    "budget_adjust": {
+      "type": "string",
+      "title": "Budget: Adjust on the fly",
+      "description": "on: the dials move with the week's reading (down when it runs fast, back up at the next job or after the reset). off: the weekly dials stay at the plan's starting positions; the 5-hour advice and stop still follow the window",
+      "default": "on",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "budget_fable": {
+      "type": "string",
+      "title": "Budget: Fable when tight",
+      "description": "when the budget holds Fable back: ask (a new agent on Fable waits for your yes) or opus (it starts on Opus and the transcript says so). Reviewers are never held back, except a reviewer on Fable on the Pro plan, which asks first",
+      "default": "ask",
+      "options": [
+        "ask",
+        "opus"
+      ]
+    },
+    "budget_boost": {
+      "type": "string",
+      "title": "Budget: Late-week boost",
+      "description": "on: in the last two days before the weekly reset, with plenty left, the advice may go above the plan's start (never above Ultra's, never Fable on Pro)",
+      "default": "on",
+      "options": [
+        "on",
+        "off"
+      ]
+    }
+  },
+  "types": "./types/index.d.ts"
+}

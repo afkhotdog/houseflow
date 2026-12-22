@@ -1,0 +1,16 @@
+{
+  "name": "houseflow",
+  "owner": {
+    "name": "afkhotdog"
+  },
+  "metadata": {
+    "description": "[houseflow] for Claude Code: bigger coding jobs run as a small engineering team."
+  },
+  "plugins": [
+    {
+      "name": "houseflow",
+      "source": "./plugin",
+      "description": "Runs a bigger coding job as a small engineering team: Claude plans and leads, agents build, and nothing is merged, released or pushed to main before a reviewer has checked it."
+    }
+  ]
+}

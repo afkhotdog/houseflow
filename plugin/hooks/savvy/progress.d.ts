@@ -1,0 +1,1 @@
+export declare function progressLine(o: { width: number; title: string; count: string; ratio: number; workers?: number; fable?: number; isFinished?: boolean; isWorking?: boolean; isMoving?: boolean; now?: number }): { source: string; width: number; height: number }

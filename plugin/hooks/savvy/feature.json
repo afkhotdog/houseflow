@@ -1,0 +1,42 @@
+{
+  "name": "savvy",
+  "title": "Progress bar",
+  "order": 30,
+  "bandOrder": 20,
+  "allOptions": true,
+  "about": "the progress line above the prompt: a spinner, the step in hand, a hairline track with a bright head, the count and the workers running; it follows /houseflow and the session's own task list",
+  "shared": [
+    "sessionStart",
+    "sessionEnd",
+    "turnStart",
+    "turnStep",
+    "turnComplete",
+    "agentSpawn",
+    "abovePrompt",
+    "toolCall"
+  ],
+  "options": {
+    "language": {
+      "type": "string",
+      "title": "Language",
+      "description": "auto follows Claude Code's language setting, then the system locale; en, ru or he (Hebrew, drawn right to left)",
+      "default": "auto",
+      "options": [
+        "auto",
+        "en",
+        "ru",
+        "he"
+      ]
+    },
+    "always": {
+      "type": "string",
+      "title": "Always-on progress bar",
+      "description": "on: the bar also follows the session's own task list and running subagents, whether or not /houseflow was used; off: only /houseflow feeds it",
+      "default": "on",
+      "options": [
+        "on",
+        "off"
+      ]
+    }
+  }
+}

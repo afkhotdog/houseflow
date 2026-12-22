@@ -1,0 +1,12 @@
+{
+  "name": "gate",
+  "title": "Review gate",
+  "order": 15,
+  "about": "holds a merge, a release or a push to main until the plugin's own reviewer agent has checked the work since its last change in this session (gh pr merge, gh pr ready, auto-merge, gh release create or edit, the same through the GitHub API, release and publish workflows, git push to main or master or of version tags); a review on Fable of a project's critical files (listed in .claude/houseflow-critical) is remembered by their content, so after a reload or a restart only a normal review is needed while they are unchanged; Claude then runs the reviewer and tries again; if you say to skip the review, Claude reruns the command with HOUSEFLOW_SKIP_REVIEW=1 and tells you so",
+  "shared": [
+    "agentSpawn",
+    "toolCall",
+    "turnComplete"
+  ],
+  "options": {}
+}

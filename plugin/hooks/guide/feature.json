@@ -1,0 +1,9 @@
+{
+  "name": "guide",
+  "title": "Guide",
+  "about": "the /houseflow-guide command: lists every feature, says how to work it, and switches features on or off",
+  "order": 5,
+  "allOptions": true,
+  "shared": ["sessionStart"],
+  "options": {}
+}
