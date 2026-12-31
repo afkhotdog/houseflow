@@ -67,6 +67,7 @@ A single line above the message box shows the step in hand, how far along the pl
 | `/houseflow` | Runs a job from the plan to the final report | when you ask, or when the work calls for it |
 | Review gate | Holds unread work from shipping | on |
 | Progress line | Shows the plan as it advances | on |
+| Time watch | Stops an agent from sitting and waiting at your expense, and says when one is past its planned time | on |
 | Budget | Adjusts the team to the usage you have left. `/houseflow-budget` explains its choices | on |
 | Living docs | Keeps notes in your project so the next chat knows where the work stands. `/houseflow-docs` refreshes them | **off** |
 

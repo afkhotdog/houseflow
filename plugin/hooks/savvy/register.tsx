@@ -6,6 +6,7 @@ import type { Lane } from '../queue'
 import { sub } from '../shared'
 import type { BandIn, In, Next } from '../shared'
 import type { AgentRun, AutoPlan, CrewRun, Flow, Phase, PlannedTask } from './types'
+import { WAIT_STOP_MS, WAIT_TELL_MS, forgetPaces, leadNote, paceBegins, paceEnds, paceOf, paceStarted, planNote, replanned, waitEnds, waitFrom, waitNote, waitOf, waitRefusal, waitStarts } from './pace'
 import { progressLine } from './progress.js'
 import { DONE_LINGER_MS, flowOf, fromPlanCall, fromTodos, isFinished, onNewTurn, stamped, withTask, withTaskUpdate, wrappedUp } from './auto'
 import { LOOK_MS, didWork, overOf, resetGhosts } from './ghosts'
@@ -167,6 +168,7 @@ async function noteRepeats($: EngineInterface, e: In<'agent.spawn'>): Promise<vo
 // the band to draw is bounded here.
 const MAX_TASKS = 200
 const MAX_AFTER = 20
+const MAX_MINUTES = 24 * 60
 const MAX_TITLE = 120
 const ACCENT = '#9C0101'
 const DONE = '#6FCF97'
@@ -177,7 +179,7 @@ type ProgressInput = {
   done?: number
   phase?: Phase
   finished?: boolean
-  tasks?: { title?: string; tier?: string; after?: number[] }[]
+  tasks?: { title?: string; tier?: string; after?: number[]; minutes?: number }[]
 }
 
 // ---------------------------------------------------------------------------
@@ -279,6 +281,7 @@ const cleanTasks = (tasks: ProgressInput['tasks']): PlannedTask[] | undefined =>
       title: (t.title ?? '').trim(),
       tier: tierName(t.tier ?? ''),
       after: (t.after ?? []).filter(n => Number.isInteger(n) && n > 0).slice(0, MAX_AFTER),
+      ...(t.minutes !== undefined && t.minutes >= 1 ? { minutes: Math.min(MAX_MINUTES, Math.round(t.minutes)) } : {}),
     }))
 
 /**
@@ -292,7 +295,7 @@ function progressOf(given: unknown): ProgressInput {
   const listed = Array.isArray(e.tasks)
     ? (e.tasks as unknown[])
         .filter((t): t is Record<string, unknown> => t !== null && typeof t === 'object')
-        .map(t => ({ title: text(t.title), tier: text(t.tier), after: Array.isArray(t.after) ? (t.after as number[]) : undefined }))
+        .map(t => ({ title: text(t.title), tier: text(t.tier), after: Array.isArray(t.after) ? (t.after as number[]) : undefined, minutes: count(t.minutes) }))
     : undefined
   // A list with nothing readable in it is no plan of no tasks.
   const tasks = listed !== undefined && listed.length === 0 && (e.tasks as unknown[]).length > 0 ? undefined : listed
@@ -560,6 +563,8 @@ async function look($: EngineInterface): Promise<void> {
 let options: PluginOptions = {}
 // The bar follows any task list, not only /houseflow, unless switched off.
 let isAlways = true
+/** An agent's waiting and planned time are watched (pace.ts). */
+let isPaced = true
 
 /** Whether the living docs feature is on (it is off by default). */
 let isDocs = false
@@ -571,6 +576,7 @@ export function setup(received: PluginOptions): void {
   stopWatch()
   resetGhosts()
   isAlways = options.always !== 'off'
+  isPaced = options.pace !== 'off'
 }
 
 export async function sessionStart($: EngineInterface, e: In<'session.start'>, next: Next<'session.start'>) {
@@ -608,6 +614,7 @@ export async function sessionStart($: EngineInterface, e: In<'session.start'>, n
               title: { type: 'string', description: 'A few words; reused verbatim as the Agent description.' },
               tier: { type: 'string', description: `The agent the task goes to: ${ROLES.join(', ')}, or a project agent's name (drawn as other)` },
               after: { type: 'array', items: { type: 'integer' }, description: 'Numbers of the tasks this one waits for.' },
+              minutes: { type: 'integer', minimum: 1, description: 'Planned minutes of work, waiting not counted. The agent and you are told when it is past them.' },
             },
             required: ['title', 'tier'],
           },
@@ -643,6 +650,7 @@ export async function sessionEnd($: EngineInterface, e: In<'session.end'>, next:
   if (e.reason === 'clear' || e.reason === 'resume') {
     // What the last conversation still owed goes with it.
     owed = []
+    forgetPaces()
     note(async () => (await ask(desk, isLive => update($, plan, p => (isLive() ? null : p)))) !== undefined)
     note(() => changeFlow($, () => null))
     note(() => changeAgents($, list => list.filter(a => a.status === 'running')))
@@ -668,13 +676,28 @@ export async function agentSpawn($: EngineInterface, e: In<'agent.spawn'>, next:
   const spawn = e as { resume?: unknown; fork?: unknown; workflow?: unknown }
   if (isSavvy(e.subagentType) && !UNHASHED_TIERS.has(tierOf(e.subagentType)) && spawn.resume === undefined && spawn.fork !== true && spawn.workflow === undefined) behind(desk, async () => void (await ask(desk, () => noteRepeats($, e))))
 
-  if (started.agentId !== undefined) known.add(started.agentId)
+  if (started.agentId !== undefined) {
+    known.add(started.agentId)
+    if (isPaced && spawn.fork !== true && spawn.workflow === undefined) watchPace(started.agentId, e)
+  }
   note(() => agentStarted($, e, started))
   return started
 }
 
+/**
+ * An agent of the team, or a project's own agent on one of the plan's tasks, has its time watched from here, a
+ * continued one from its start again. Any other agent is left alone. The plan is the one last seen: nothing is asked.
+ */
+function watchPace(id: string, e: In<'agent.spawn'>): void {
+  const title = typeof e.description === 'string' ? e.description : ''
+  const task = isRunning(flowSeen ?? null) && title !== '' ? flowSeen?.tasks.find(t => norm(t.title) === norm(title)) : undefined
+  if (task !== undefined || isSavvy(e.subagentType) || paceOf(id) !== undefined) paceBegins(id, title, task?.minutes ?? null)
+}
+
 async function agentStarted($: EngineInterface, e: In<'agent.spawn'>, started: { agentId?: string; model: string }): Promise<boolean> {
   const at = await time($)
+  // (0: the clock has never answered.)
+  if (started.agentId !== undefined && at > 0) paceStarted(started.agentId, at)
   return changeAgents($, list => {
     const round = 1 + list.filter(a => norm(a.description) === norm(e.description) && e.description).length
     const run: AgentRun = {
@@ -729,15 +752,59 @@ export async function toolCall($: EngineInterface, e: In<'tool.call'>, next: Nex
   if (!agentId) return next(e)
   didWork(agentId, 1)
   try {
-    return await next(e)
+    return await (isPaced && e.tool !== STEP_TOOL && e.tool !== TOOL && paceOf(agentId) !== undefined ? paced($, agentId, e, next) : next(e))
   } finally {
     didWork(agentId, -1)
   }
 }
 
+/**
+ * A watched agent's call. A waiting one is timed, and refused once the agent has waited its fill; the note that it
+ * has waited long, or is past its planned time, goes with a call's result. No call stands still for the clock: it is asked
+ * behind it, so what is said goes by the time of the call before, and with a clock that does not answer nothing is.
+ */
+async function paced($: EngineInterface, id: string, e: In<'tool.call'>, next: Next<'tool.call'>): Promise<Awaited<ReturnType<Next<'tool.call'>>>> {
+  const p = paceOf(id)
+  if (p === undefined) return next(e)
+  const most = waitOf(String(e.tool), e as unknown as Record<string, unknown>)
+  const isWaiting = most > 0
+  if (isWaiting && p.waited >= WAIT_STOP_MS) return { deny: waitRefusal(p) }
+  if (isWaiting) {
+    waitStarts(p, most)
+    behind(desk, async () => {
+      const at = await ask(desk, () => $.clock.now())
+      if (at !== undefined) waitFrom(p, at)
+    })
+  }
+  let out: Awaited<ReturnType<Next<'tool.call'>>>
+  try {
+    out = await next(e)
+  } finally {
+    if (isWaiting || p.minutes !== null) {
+      behind(desk, async () => {
+        const at = await ask(desk, () => $.clock.now())
+        if (isWaiting) waitEnds(p, at)
+        if (at !== undefined) p.seenAt = at
+      })
+    }
+  }
+  if (out.deny !== undefined) return out
+  const said: string[] = []
+  if (!p.hasToldWait && p.waited >= WAIT_TELL_MS) {
+    p.hasToldWait = true
+    said.push(waitNote(p))
+  }
+  const plan = p.seenAt === null ? null : planNote(p, p.seenAt)
+  if (plan !== null) said.push(plan)
+  return said.length === 0 ? out : { ...out, context: [...(out.context ?? []), ...said] }
+}
+
 export async function turnComplete($: EngineInterface, e: In<'turn.complete'>, next: Next<'turn.complete'>) {
   const agentId = e.agentId
-  if (agentId) note(() => agentEnded($, agentId, e))
+  if (agentId) {
+    paceEnds(agentId)
+    note(() => agentEnded($, agentId, e))
+  }
   else if (e.reason === 'answer') {
     // Before `next`, so the living docs and the budget (inside savvy) see the job finished.
     // The one place a turn's end waits here, the living docs read the flow from the state right after this: only while
@@ -855,9 +922,11 @@ export function own(on: On): void {
     await caughtUp($, desk)
     let next: Flow | null | undefined
     let isNew = false
+    let now: number | undefined
     note(async () => {
       // The moment a flow finishes is kept: the bar's flourish is timed from it (merge stays pure).
       const at = await ask(desk, () => $.clock.now())
+      now = at
       const reported = (p: Flow | null): Flow => {
         isNew = isNewFlow(p, input)
         const merged = merge(p, input)
@@ -875,7 +944,13 @@ export function own(on: On): void {
     if (isNew && input.title !== undefined) note(() => changeAgents($, list => list.filter(a => a.status === 'running')))
     // After the answer, a note of background repeated in briefs, and at the job's end the checklist.
     const said = [...notes.splice(0), ...(input.finished === true ? [isDocs ? JOB_END_CHECKLIST : JOB_END_NO_DOCS] : [])]
-    return { result: [`ok: ${label(next ?? merge(null, input))}`, ...said].join('\n\n') }
+    const result = [`ok: ${label(next ?? merge(null, input))}`, ...said].join('\n\n')
+    if (isPaced && input.tasks !== undefined && next) {
+      const tasks = next.tasks
+      replanned(title => tasks.find(t => norm(t.title) === norm(title))?.minutes)
+    }
+    // The time by the clock, and who is past their planned time.
+    return isPaced && now !== undefined && next ? { result, context: [leadNote(now, next.startedAt)] } : { result }
   })
 
   // A worker's own progress: the call runs in the worker's loop, so agentId names it.

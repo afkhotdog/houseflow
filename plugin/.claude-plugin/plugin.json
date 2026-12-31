@@ -1,7 +1,7 @@
 {
   "name": "houseflow",
   "displayName": "[houseflow]",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Runs a bigger coding job as a small engineering team: Claude plans and leads, agents build, and nothing is merged, released or pushed to main before a reviewer has checked it.",
   "author": {
     "name": "afkhotdog"
@@ -77,6 +77,16 @@
       "type": "string",
       "title": "Progress bar: Always-on progress bar",
       "description": "on: the bar also follows the session's own task list and running subagents, whether or not /houseflow was used; off: only /houseflow feeds it",
+      "default": "on",
+      "options": [
+        "on",
+        "off"
+      ]
+    },
+    "savvy_pace": {
+      "type": "string",
+      "title": "Progress bar: Watch agents' time",
+      "description": "on: a /houseflow agent that only waits is told after 10 minutes and refused more waiting after 30 (it hands the wait to Claude, which costs nothing), one past its planned time is told, and Claude gets the clock time with each progress report; off: none of it",
       "default": "on",
       "options": [
         "on",

@@ -4,6 +4,8 @@ export type PlannedTask = {
   title: string
   tier: string
   after: number[]
+  /** Its planned minutes of work; absent: none given. */
+  minutes?: number
 }
 
 export type Flow = {

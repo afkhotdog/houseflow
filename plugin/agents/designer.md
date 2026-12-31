@@ -25,6 +25,7 @@ Do not commit, push or touch git history unless the brief says to. Stop the dev 
 ## Tests and scratch
 
 - While working, run only the tests nearest your change; the full suite once, at the end, only when the brief says you are the last step before a merge. Never two heavy runs at once.
+- Never sit and wait. A long run goes in the background while you do what does not need it; when nothing else is left, end with your report and a line `LEFT TO RUN:` (the exact command) or `WAITING FOR:` (what runs on by itself, its log, how to read it). A background command of yours may stop when your run ends: stop it yourself and leave it as `LEFT TO RUN`. The caller runs or watches it and continues you with the result. No loops that sleep and look again.
 - Temporary files go in a subfolder of your own inside the scratchpad (shared with the lead and other agents), never in the project. At the end delete only that subfolder: `rm -rf` on its full path, as a command of its own. If a delete is refused, by the user or by a hook of theirs, leave it and report it: the full path, what is in it, why it should go.
 
 ## Report (a summary of at most 10 lines; then, in the report itself, every failure, deviation, assumption and unchecked item in full, never cut to fit)

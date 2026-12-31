@@ -37,6 +37,16 @@
         "on",
         "off"
       ]
+    },
+    "pace": {
+      "type": "string",
+      "title": "Watch agents' time",
+      "description": "on: a /houseflow agent that only waits is told after 10 minutes and refused more waiting after 30 (it hands the wait to Claude, which costs nothing), one past its planned time is told, and Claude gets the clock time with each progress report; off: none of it",
+      "default": "on",
+      "options": [
+        "on",
+        "off"
+      ]
     }
   }
 }
