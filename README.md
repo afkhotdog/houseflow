@@ -80,7 +80,7 @@ Separately, a brand new project begins with a written specification and plan, `d
 - **It needs a recent Claude Code:** 2.1.299 or later.
 - **It uses more of your plan** than a single chat would. That is the trade it makes for better work. If you are on Pro, set the budget's plan to `pro` in the plugin's options, as it cannot tell Pro and Max apart by itself.
 - **It is code that runs with your permissions,** as is the case with every plugin of this kind. All of it is in [`plugin/`](plugin), and I would encourage reading it first.
-- **It has only been tested on Windows,** through its own test suite and a clean install on Claude Code 2.1.354. macOS and Linux should work but have not been tried yet, so reports are welcome.
+- **It has only been tested on Windows and Linux.** Version 1.0.0 passed its own test suite and a clean install on Windows (Claude Code 2.1.354), and 1.1.0 passed its test suite on Linux (2.1.358). macOS should work but has not been tried yet, so reports are welcome.
 
 To remove it: `claude plugin uninstall houseflow@houseflow`, then `claude plugin marketplace remove houseflow`.
 
